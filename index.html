@@ -1758,7 +1758,7 @@ function setup(){
  const midX=snap(W*.5)
  // Keep the original interaction footprint independent of the tile density.
  const referenceStep=Math.max(24,Math.round(Math.min(W/(portrait?13:29),H/17)))
- pitch=Math.max(18,Math.round(referenceStep*.68))
+ pitch=coverPitch(referenceStep)
  step=snap(pitch);scale=step/pitch
  const n=studioTop-ty-t.height>2.5*step?2:1
  const j=Math.round((stillY-H/2)/step-n*.5)
@@ -1910,7 +1910,7 @@ function retire(g){
  g.reel.replaceChildren()
 }
 function ripple(p,now=fieldTime()){
- const radius=p?.pointerType==="mouse"?R*.80:R
+ const radius=p?.pointerType==="mouse"?R*.52:R
  const sweep=p&&focusPoint&&inFlight.size&&Math.hypot(p.x-focusPoint.x,p.y-focusPoint.y)<R*.8
  if(p&&!sweep){
   nextRun=now+360;swipeUntil=0
@@ -1925,7 +1925,7 @@ function ripple(p,now=fieldTime()){
  for(const g of grid){
   const dx=p?g.cx-p.x:0,dy=p?g.cy-p.y:0
   const d=p?Math.hypot(dx,dy):Infinity
-  if(d>=radius-.19*g.s){
+  if(d>=radius-.19*g.s&&(!p||Math.max(Math.abs(dx),Math.abs(dy))>g.s/2+.001)){
    if(inFlight.has(g)&&g.opening){
     if(!g.flip){retire(g);continue}
     // The furthest visible cards start returning first. Cards near the
@@ -2040,6 +2040,13 @@ function withdraw(){
 for(const record of indexData)record.splice(4)
 // Direction B. The second turn belongs to the tile the visitor touched.
 // Its current photograph and any partial handoff stay on the same face.
+// Keep the click-through label and the touch layout at their original scale.
+let invitationStep
+function coverPitch(referenceStep){
+ invitationStep=Math.max(18,Math.round(referenceStep*.68))
+ return animate&&matchMedia('(pointer:fine)').matches
+  ?Math.max(14,Math.round(referenceStep*.48)):invitationStep
+}
 let entryTurn=null,skipClick=false
 const entryTiming={firstLook:76,flip:340,read:340}
 function toggleMotion(on){
@@ -2080,7 +2087,7 @@ function beginSecondTurn(turn,now){
  const sheet=plane.getBoundingClientRect()
  const top=Math.max($('#mast').getBoundingClientRect().bottom,0)+12
  const bottom=Math.min(innerHeight,$('.lower').getBoundingClientRect().top)-12
- const side=Math.min(Math.max(128,Math.min(step*5,218)),W-24,Math.max(96,bottom-top))
+ const side=Math.min(Math.max(128,Math.min(invitationStep*5,218)),W-24,Math.max(96,bottom-top))
  const x=Math.min(W-side-12,Math.max(12,g.cx-side/2))
  const y=Math.min(Math.max(top,bottom-side),Math.max(top,g.cy+sheet.top-side/2))-sheet.top
  const back=document.createElement('span')
