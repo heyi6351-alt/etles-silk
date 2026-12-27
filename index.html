@@ -2220,7 +2220,7 @@ function retire(g){
  g.reel.replaceChildren()
 }
 function ripple(p,now=fieldTime()){
- const radius=p?.pointerType==="mouse"?R*.52:R
+ const radius=p?.pointerType==="mouse"?R*.57:R
  const sweep=p&&focusPoint&&inFlight.size&&Math.hypot(p.x-focusPoint.x,p.y-focusPoint.y)<R*.8
  if(p&&!sweep){
   nextRun=now+360;swipeUntil=0
