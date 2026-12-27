@@ -503,7 +503,7 @@ body,button,select,input,textarea,dialog,output,code,pre,kbd,small,sup,sub,canva
 .familyHead{border-top:1px solid var(--rule);margin:64px 0 32px;padding-top:48px}
 #familyHeading{font-size:clamp(36px,3.4vw,64px)}
 .arrows{display:flex;gap:8px}
-.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--rule)}
+.arrows button{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule)}
 .arrows button:disabled{opacity:.35;cursor:default}
 #groups{display:flex;position:relative;gap:var(--gutter);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:none}
 #groups button{position:relative;flex:0 0 calc((100% - var(--gutter)*2)/3);display:block;min-width:0;overflow:hidden;scroll-snap-align:start;text-align:left;background:var(--panel);outline-offset:-2px}
@@ -561,7 +561,7 @@ body,button,select,input,textarea,dialog,output,code,pre,kbd,small,sup,sub,canva
  .familyHead{margin:40px 0 20px;padding-top:32px}
  #groups button{flex-basis:77%}
  .arrows{gap:6px}.arrows button{width:36px;height:36px}
- .arrows svg{width:16px}
+ .arrows svg{width:16px;height:16px}
  .cardType{min-height:106px}
  .familyTitle{gap:4px 10px;font-size:21px}
 }
