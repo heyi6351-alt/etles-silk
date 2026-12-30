@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000">
 <meta name="referrer" content="no-referrer">
-<title>Etles · 艾德莱斯绸纹样图鉴</title><meta name="description" content="浏览艾德莱斯绸的5 大类、22 种纹样与 149 张实拍照片，用原图生成万花筒图形与作品身份卡。">
+<title>Etles · 艾德莱斯绸纹样图鉴</title><meta name="description" content="浏览艾德莱斯绸的 5 大类、22 种纹样与 149 张实拍照片，用原图生成万花筒图形与作品身份卡。">
 <style>*{box-sizing:border-box}
 :root{--paper:#fff;--ink:#111315;--margin:clamp(24px,3.3vw,96px);--gutter:24px;--head:clamp(68px,9svh,100px);--cols:12;--bl:8px;--lh:24px;--ease:cubic-bezier(.18,.72,.2,1);--sans:'Helvetica Neue',Helvetica,Arial,sans-serif;--mono:'SFMono-Regular',Menlo,monospace;font:16px/1.35 var(--sans);color:var(--ink);background:var(--paper);scroll-padding-top:var(--head)}
 body,h1,h2,h3,p,figure{margin:0}body{letter-spacing:-.025em}
@@ -1040,10 +1040,12 @@ function sourceFor(i,n){
  const matches=matchesFor(i)
  return [n,featured[i]].find(k=>matches.some(r=>r[0]===k))??matches[0]?.[0]
 }
-const sourceChoice=new Map()
+// A photo-to-motif jump starts a new list. Back restores the particular
+// swatch the visitor chose in that list, even with a nested photo viewer.
+const sourceChoice=new WeakMap()
 function detailSource(i){
  const last=prior.at(-1),n=last?.view==='photo'?last.list[last.pointer]:null
- return sourceChoice.get(i)??(n!==null?sourceFor(i,n):atlas.preferred(i))
+ return sourceChoice.get(list)?.get(i)??(n!==null?sourceFor(i,n):atlas.preferred(i))
 }
 const paired=(zh,en)=>language.zh?`<span lang="zh-CN">${zh}</span><span lang="en">${en}</span>`:`<span lang="en">${en}</span><span lang="zh-CN">${zh}</span>`
 // Both indices use exactly the same translated labels, order and layout.
@@ -1166,7 +1168,6 @@ const atlas=(()=>{
  grid.onclick=e=>{
   const b=e.target.closest('[data-item]')
   if(!b||!e.target.closest('button'))return
-  sourceChoice.clear()
   structure.select(e.target.closest('[data-corner]')?!showLines:showLines)
   view='motif';list=visible.slice();pointer=list.indexOf(+b.dataset.item);present()
  }
@@ -1327,13 +1328,13 @@ function exhibitDetail(v,isPhoto,isAbout){
 }
 // Switching the sample changes the source, credits and generator together.
 function wireExhibition(){
- detail.addEventListener('close',()=>sourceChoice.clear())
  detail.addEventListener('click',e=>{
   const sample=e.target.closest('[data-sample]')
   if(!sample||sample.getAttribute('aria-pressed')==='true')return
   const n=+sample.dataset.sample,i=list[pointer]
   if(records[byID.get(n)][2]!==i)return
-  sourceChoice.set(i,n)
+  if(!sourceChoice.has(list))sourceChoice.set(list,new Map())
+  sourceChoice.get(list).set(i,n)
   const original=$('.original [data-pic]')
   original.dataset.pic=n
   original.setAttribute('aria-label',tr('查看原图 ','Open photograph ')+photos[n][0])
